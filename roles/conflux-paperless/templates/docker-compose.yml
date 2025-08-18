@@ -1,7 +1,6 @@
 networks:
-  proxynet:
-    external:
-      name: "{{ docker.network }}"
+  {{ docker.network }}:
+    external: true
   default:
     driver: bridge
 services:
@@ -81,9 +80,10 @@ services:
       PAPERLESS_FILENAME_FORMAT_REMOVE_NONE: 1
       PAPERLESS_FILENAME_FORMAT: "{correspondent}/{created} {document_type} {title}"
       USERMAP_UID: "{{ docker.PUID }}"
-      USERMAP_GID: "{{ docker.PGID }}"
+      USERMAP_GID: 1002 # Family group ID
       PAPERLESS_ADMIN_USER: admin
       PAPERLESS_ADMIN_PASSWORD: "{{ vault_paperless.admin.password }}"
+      PAPERLESS_CONSUMER_DELETE_DUPLICATES: true
 
   gotenberg:
     image: gotenberg/gotenberg:7
