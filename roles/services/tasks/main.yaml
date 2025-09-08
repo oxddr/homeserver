@@ -11,5 +11,3 @@
   tags: calibre
 - import_tasks: "audiobookshelf.yaml"
   tags: audiobookshelf
-- import_tasks: "openvpn.yaml"
-  tags: openvpn
