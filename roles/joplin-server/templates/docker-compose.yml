@@ -16,12 +16,10 @@
 #	- This would typically be mapped to port to 443 (TLS) with a reverse proxy.
 #	- If Joplin Server does not need to be accessible over the internet, the port can be mapped to 22300.
 
-version: '3'
-
 networks:
   proxynet:
-    external:
-      name: "{{ docker.network }}"
+    name: "{{ docker.network }}"
+    external: true
   default:
     driver: bridge
 
@@ -53,6 +51,8 @@ services:
       - "traefik.port=22300"
       - "traefik.backend=joplin"
       - "traefik.frontend.rule=Host:joplin.{{ vault_domain.name }}"
+      - "traefik.frontend.headers.customResponseHeaders=Access-Control-Allow-Private-Network:true"
+      - "traefik.frontend.headers.Access-Control-Allow-Headers=*"
     environment:
       APP_PORT: 22300
       APP_BASE_URL: "https://joplin.{{ vault_domain.name }}"
@@ -63,3 +63,4 @@ services:
       POSTGRES_PASSWORD: joplin
       POSTGRES_USER: joplin
       TZ: "{{docker.tz}}"
+      CORS_ORIGINS: "https://app.joplincloud.com"
