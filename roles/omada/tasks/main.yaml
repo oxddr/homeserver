@@ -1,0 +1,35 @@
+---
+- name: Create directory for Omada configs
+  file:
+    path: "{{ docker.data_dir }}/omada"
+    owner: "{{ docker.user }}"
+    group: "{{ docker.user }}"
+    state: directory
+
+- name: Create directory for Omada data
+  file:
+    path: "{{ docker.data_dir }}/omada/data"
+    owner: "{{ docker.user }}"
+    group: "{{ docker.user }}"
+    state: directory
+
+- name: Create directory for Omada logs
+  file:
+    path: "{{ docker.data_dir }}/omada/logs"
+    owner: "{{ docker.user }}"
+    group: "{{ docker.user }}"
+    state: directory
+
+- name: Create directory for Omada Docker files
+  file:
+    path: "services/omada"
+    state: directory
+
+- name: Create Omada docker-compose file
+  template:
+    src: docker-compose.yml
+    dest: services/omada/docker-compose.yml
+
+- name: Create and start Omada controller instance
+  community.docker.docker_compose_v2:
+    project_src: services/omada

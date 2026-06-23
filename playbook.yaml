@@ -26,10 +26,10 @@
         tags: paperless
       - role: nextcloud
         tags: nextcloud
-      - role: conflux-wallabag
-        tags: wallabag
       - role: conflux-wireguard
         tags: wireguard
+      - role: omada
+        tags: omada
 
     pre_tasks:
     - name: Run the equivalent of "apt-get update"
