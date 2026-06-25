@@ -21,16 +21,9 @@ services:
       - "{{ docker.data_dir }}/audiobookshelf/config:/config"
       - "{{ docker.data_dir }}/audiobookshelf/metadata:/metadata"
     labels:
-{% if use_modern_traefik | default(false) %}
       - "traefik.enable=true"
       - "traefik.http.routers.audiobookshelf.rule=Host(`audiobookshelf.{{ vault_domain.name }}`)"
       - "traefik.http.routers.audiobookshelf.entrypoints=https"
       - "traefik.http.routers.audiobookshelf.tls=true"
       - "traefik.http.routers.audiobookshelf.tls.certresolver=letsencrypt"
       - "traefik.http.services.audiobookshelf.loadbalancer.server.port=80"
-{% else %}
-      - "traefik.enable=true"
-      - "traefik.backend=audiobookshelf"
-      - "traefik.frontend.rule=Host:audiobookshelf.{{ vault_domain.name }}"
-      - "traefik.port=80"
-{% endif %}

@@ -13,16 +13,9 @@ services:
       - default
       - {{ docker.network }}
     labels:
-{% if use_modern_traefik | default(false) %}
       - "traefik.enable=true"
       - "traefik.http.routers.whoami.rule=Host(`whoami.{{ vault_domain.name }}`)"
       - "traefik.http.routers.whoami.entrypoints=https"
       - "traefik.http.routers.whoami.tls=true"
       - "traefik.http.routers.whoami.tls.certresolver=letsencrypt"
       - "traefik.http.services.whoami.loadbalancer.server.port=80"
-{% else %}
-      - "traefik.enable=true"
-      - "traefik.backend=whoami"
-      - "traefik.frontend.rule=Host:whoami.{{ vault_domain.name }}"
-      - "traefik.port=80"
-{% endif %}

@@ -56,19 +56,12 @@ services:
       - default
       - "{{ docker.network }}"
     labels:
-{% if use_modern_traefik | default(false) %}
       - "traefik.enable=true"
       - "traefik.http.routers.paperless.rule=Host(`paperless.{{ vault_domain.name }}`)"
       - "traefik.http.routers.paperless.entrypoints=https"
       - "traefik.http.routers.paperless.tls=true"
       - "traefik.http.routers.paperless.tls.certresolver=letsencrypt"
       - "traefik.http.services.paperless.loadbalancer.server.port=8000"
-{% else %}
-      - "traefik.enable=true"
-      - "traefik.port=8000"
-      - "traefik.backend=paperless"
-      - "traefik.frontend.rule=Host:paperless.{{ vault_domain.name }}"
-{% endif %}
     volumes:
       - "{{ docker.data_dir }}/paperless/data:/usr/src/paperless/data"
       - "{{ docker.personal_dir }}/paperless/media:/usr/src/paperless/media"

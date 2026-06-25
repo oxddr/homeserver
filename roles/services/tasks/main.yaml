@@ -3,9 +3,6 @@
   tags: whoami
 - import_tasks: "pihole.yaml"
   tags: pihole
-- import_tasks: "traefik.yaml"
-  when: not use_modern_traefik | default(false)
-  tags: traefik
 - import_tasks: "watchtower.yaml"
   tags: watchtower
 - import_tasks: "calibre.yaml"

@@ -20,7 +20,6 @@
         tags: docker
       - role: traefik
         tags: traefik
-        when: use_modern_traefik | default(false)
       - role: services
         tags: service
       - role: joplin-server

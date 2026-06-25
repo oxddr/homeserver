@@ -48,7 +48,6 @@ services:
       - default
       - "{{ docker.network }}"
     labels:
-{% if use_modern_traefik | default(false) %}
       - "traefik.enable=true"
       - "traefik.http.routers.nextcloud.rule=Host(`nextcloud.{{ vault_domain.name }}`)"
       - "traefik.http.routers.nextcloud.entrypoints=https"
@@ -66,23 +65,6 @@ services:
       - "traefik.http.middlewares.nextcloud-dav.redirectRegex.permanent=true"
       - "traefik.http.middlewares.nextcloud-dav.redirectRegex.regex=https://(.*)/.well-known/(?:card|cal)dav"
       - "traefik.http.middlewares.nextcloud-dav.redirectRegex.replacement=https://$${1}/remote.php/dav"
-{% else %}
-      - "traefik.enable=true"
-      - "traefik.port=80"
-      - "traefik.backend=nextcloud"
-      - "traefik.frontend.rule=Host:nextcloud.{{ vault_domain.name }}"
-      - "traefik.frontend.headers.SSLRedirect=true"
-      - "traefik.frontend.headers.STSSeconds=315360000"
-      - "traefik.frontend.headers.browserXSSFilter=true"
-      - "traefik.frontend.headers.contentTypeNosniff=true"
-      - "traefik.frontend.headers.forceSTSHeader=true"
-      - "traefik.frontend.headers.SSLHost={{ vault_domain.name }}"
-      - "traefik.frontend.headers.STSIncludeSubdomains=true"
-      - "traefik.frontend.headers.STSPreload=true"
-      - "traefik.frontend.redirect.permanent=true"
-      - "traefik.frontend.redirect.regex=https://(.*)/.well-known/(?:card|cal)dav"
-      - "traefik.frontend.redirect.replacement=https://$$1/remote.php/dav"
-{% endif %}
     volumes:
       - "{{ docker.data_dir }}/nextcloud/data:/var/www/html"
       - "{{ docker.personal_dir }}/nextcloud:/var/www/html/data"

@@ -22,16 +22,9 @@ services:
       - "{{ docker.personal_dir }}/books:/books"
       - "{{ docker.data_dir }}/calibre:/config"
     labels:
-{% if use_modern_traefik | default(false) %}
       - "traefik.enable=true"
       - "traefik.http.routers.calibre.rule=Host(`calibre.{{ vault_domain.name }}`)"
       - "traefik.http.routers.calibre.entrypoints=https"
       - "traefik.http.routers.calibre.tls=true"
       - "traefik.http.routers.calibre.tls.certresolver=letsencrypt"
       - "traefik.http.services.calibre.loadbalancer.server.port=8083"
-{% else %}
-      - "traefik.enable=true"
-      - "traefik.backend=calibre"
-      - "traefik.frontend.rule=Host:calibre.{{ vault_domain.name }}"
-      - "traefik.port=8083"
-{% endif %}

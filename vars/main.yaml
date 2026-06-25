@@ -35,9 +35,6 @@ shared_folders:
     name: 'Shared Local Folder (no backup)'
     path: '/{{zfs.pool_name}}/local/all'
 
-
-use_modern_traefik: true
-
 docker:
   tz: "Europe/Warsaw"
   user: "srv"
