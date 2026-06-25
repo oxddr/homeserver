@@ -1,0 +1,38 @@
+networks:
+  {{ docker.network }}:
+    external: true
+  default:
+    driver: bridge
+
+services:
+  pihole:
+    container_name: pihole
+    image: pihole/pihole:latest
+    restart: unless-stopped
+    ports:
+      - "53:53/tcp"
+      - "53:53/udp"
+    networks:
+      - default
+      - {{ docker.network }}
+    environment:
+      TZ: "{{ docker.tz }}"
+      WEBPASSWORD: "{{ vault_pihole_webpassword }}"
+      FTLCONF_LOCAL_IPV4: "{{ net.ip }}"
+    volumes:
+      - "{{ docker.data_dir }}/pihole/etc-pihole:/etc/pihole"
+      - "{{ docker.data_dir }}/pihole/etc-dnsmasq.d:/etc/dnsmasq.d"
+    labels:
+{% if use_modern_traefik | default(false) %}
+      - "traefik.enable=true"
+      - "traefik.http.routers.pihole.rule=Host(`pihole.{{ vault_domain.name }}`)"
+      - "traefik.http.routers.pihole.entrypoints=https"
+      - "traefik.http.routers.pihole.tls=true"
+      - "traefik.http.routers.pihole.tls.certresolver=letsencrypt"
+      - "traefik.http.services.pihole.loadbalancer.server.port=80"
+{% else %}
+      - "traefik.enable=true"
+      - "traefik.backend=pihole"
+      - "traefik.frontend.rule=Host:pihole.{{ vault_domain.name }}"
+      - "traefik.port=80"
+{% endif %}
