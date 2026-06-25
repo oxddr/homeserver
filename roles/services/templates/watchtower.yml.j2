@@ -1,0 +1,14 @@
+services:
+  watchtower:
+    container_name: watchtower
+    hostname: "watchtower.{{ vault_domain.name }}"
+    image: nickfedor/watchtower
+    restart: unless-stopped
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      TZ: "{{ docker.tz }}"
+      WATCHTOWER_CLEANUP: "true" # optional - deletes old images to safe some space
+      WATCHTOWER_NOTIFICATIONS: shoutrrr
+      WATCHTOWER_NOTIFICATION_URL: "pushover://shoutrrr:{{ vault_pushover.token }}@{{ vault_pushover.user }}"
+      WATCHTOWER_SCHEDULE: "0 52 22 * * *" # run check daily at 20:17

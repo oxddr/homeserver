@@ -47,12 +47,24 @@ services:
       - default
       - "{{ docker.network }}"
     labels:
+{% if use_modern_traefik | default(false) %}
+      - "traefik.enable=true"
+      - "traefik.http.routers.joplin.rule=Host(`joplin.{{ vault_domain.name }}`)"
+      - "traefik.http.routers.joplin.entrypoints=https"
+      - "traefik.http.routers.joplin.tls=true"
+      - "traefik.http.routers.joplin.tls.certresolver=letsencrypt"
+      - "traefik.http.services.joplin.loadbalancer.server.port=22300"
+      - "traefik.http.routers.joplin.middlewares=joplin-headers"
+      - "traefik.http.middlewares.joplin-headers.headers.customResponseHeaders.Access-Control-Allow-Private-Network=true"
+      - "traefik.http.middlewares.joplin-headers.headers.accessControlAllowHeaders=*"
+{% else %}
       - "traefik.enable=true"
       - "traefik.port=22300"
       - "traefik.backend=joplin"
       - "traefik.frontend.rule=Host:joplin.{{ vault_domain.name }}"
       - "traefik.frontend.headers.customResponseHeaders=Access-Control-Allow-Private-Network:true"
       - "traefik.frontend.headers.Access-Control-Allow-Headers=*"
+{% endif %}
     environment:
       APP_PORT: 22300
       APP_BASE_URL: "https://joplin.{{ vault_domain.name }}"

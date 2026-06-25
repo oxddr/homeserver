@@ -1,0 +1,37 @@
+networks:
+  {{ docker.network }}:
+    external: true
+  default:
+    driver: bridge
+
+services:
+  calibre:
+    image: lscr.io/linuxserver/calibre-web:latest
+    container_name: calibre
+    restart: unless-stopped
+    networks:
+      - default
+      - {{ docker.network }}
+    environment:
+      PUID: "{{ docker.PUID }}"
+      PGID: "{{ docker.PGID }}"
+      TZ: "{{ docker.tz }}"
+      DOCKER_MODS: "linuxserver/mods:universal-calibre" # optional: allows performing ebook conversion
+      OAUTHLIB_RELAX_TOKEN_SCOPE: 1 # optional: allow Google OAUTH to work
+    volumes:
+      - "{{ docker.personal_dir }}/books:/books"
+      - "{{ docker.data_dir }}/calibre:/config"
+    labels:
+{% if use_modern_traefik | default(false) %}
+      - "traefik.enable=true"
+      - "traefik.http.routers.calibre.rule=Host(`calibre.{{ vault_domain.name }}`)"
+      - "traefik.http.routers.calibre.entrypoints=https"
+      - "traefik.http.routers.calibre.tls=true"
+      - "traefik.http.routers.calibre.tls.certresolver=letsencrypt"
+      - "traefik.http.services.calibre.loadbalancer.server.port=8083"
+{% else %}
+      - "traefik.enable=true"
+      - "traefik.backend=calibre"
+      - "traefik.frontend.rule=Host:calibre.{{ vault_domain.name }}"
+      - "traefik.port=8083"
+{% endif %}
