@@ -1,0 +1,43 @@
+---
+- name: Create folder for traefik config and data
+  file:
+    path: "{{ docker.data_dir }}/traefik/acme"
+    state: directory
+    owner: "{{ docker.user }}"
+    group: "{{ docker.user }}"
+
+- name: Create acme config file for traefik
+  file:
+    path: "{{ docker.data_dir }}/traefik/acme/acme.json"
+    state: touch
+    mode: '0600'
+    owner: "{{ docker.user }}"
+    group: "{{ docker.user }}"
+    modification_time: preserve
+    access_time: preserve
+
+- name: Create directory for Traefik Docker files
+  file:
+    path: "services/traefik"
+    state: directory
+
+- name: Copy traefik config file
+  template:
+    src: traefik.toml.j2
+    dest: "{{ docker.data_dir }}/traefik/traefik.toml"
+    owner: "{{ docker.user }}"
+    group: "{{ docker.user }}"
+    mode: '0644'
+
+- name: Copy traefik docker-compose file
+  template:
+    src: docker-compose.yml.j2
+    dest: services/traefik/docker-compose.yml
+
+- name: Create the external docker network {{ docker.network }}
+  docker_network:
+    name: "{{ docker.network }}"
+
+- name: Create and start traefik service
+  community.docker.docker_compose_v2:
+    project_src: services/traefik
