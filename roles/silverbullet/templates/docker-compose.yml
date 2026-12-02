@@ -1,0 +1,27 @@
+networks:
+  {{ docker.network }}:
+    external: true
+  default:
+    driver: bridge
+
+services:
+  silverbullet:
+    image: ghcr.io/silverbulletmd/silverbullet:latest
+    container_name: silverbullet
+    restart: unless-stopped
+    networks:
+      - default
+      - "{{ docker.network }}"
+    environment:
+      PUID: "{{ docker.PUID }}"
+      PGID: "{{ docker.PGID }}"
+      TZ: "{{ docker.tz }}"
+    volumes:
+      - "{{ docker.personal_dir }}/silverbullet:/data"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.silverbullet.rule=Host(`silverbullet.{{ vault_domain.name }}`)"
+      - "traefik.http.routers.silverbullet.entrypoints=https"
+      - "traefik.http.routers.silverbullet.tls=true"
+      - "traefik.http.routers.silverbullet.tls.certresolver=letsencrypt"
+      - "traefik.http.services.silverbullet.loadbalancer.server.port=3000"

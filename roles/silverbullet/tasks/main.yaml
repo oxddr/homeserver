@@ -1,0 +1,21 @@
+---
+- name: Create directory for SilverBullet data
+  file:
+    path: "{{ docker.personal_dir }}/silverbullet"
+    owner: "{{ docker.user }}"
+    group: "{{ docker.user }}"
+    state: directory
+
+- name: Create directory for SilverBullet Docker files
+  file:
+    path: "services/silverbullet"
+    state: directory
+
+- name: Create SilverBullet docker-compose file
+  template:
+    src: docker-compose.yml
+    dest: services/silverbullet/docker-compose.yml
+
+- name: Create and start SilverBullet service
+  community.docker.docker_compose_v2:
+    project_src: services/silverbullet

@@ -32,6 +32,8 @@
         tags: wireguard
       - role: omada
         tags: omada
+      - role: silverbullet
+        tags: silverbullet
 
     pre_tasks:
     - name: Run the equivalent of "apt-get update"
