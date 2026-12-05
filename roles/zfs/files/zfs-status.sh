@@ -6,18 +6,16 @@
 
 set -euo pipefail
 
-source /usr/local/lib/zfs-common.sh || exit 1
+source /usr/local/lib/zfs-common.sh
 
 LOGFILE="/var/log/zfs-admin/zfs-status.log"
 
-if [ "$(zpool_health ${MAIN_POOL})" != "healthy" ]; then
-    echo "$(date) - Alarm - zpool ${MAIN_POOL} is not healthy" >> $LOGFILE
-    curl -s \
-         -F "token=$PUSHOVER_TOKEN" \
-         -F "user=$PUSHOVER_USER" \
-         -F "title=zpool status unhealthy" \
-         -F "message=The status of pool ${MAIN_POOL} does not seem to healthy" \
-         https://api.pushover.net/1/messages.json
+if [ "$(zpool_health "${MAIN_POOL}")" != "healthy" ]; then
+    echo "$(date) - Alarm - zpool ${MAIN_POOL} is not healthy" >> "$LOGFILE"
+    notify_pushover \
+        "zpool status unhealthy" \
+        "The status of pool ${MAIN_POOL} does not seem to be healthy" \
+        "$LOGFILE"
 else
-    echo "$(date) - zpool ${MAIN_POOL} status is healthy" >> $LOGFILE
+    echo "$(date) - zpool ${MAIN_POOL} status is healthy" >> "$LOGFILE"
 fi

@@ -66,12 +66,23 @@
   template:
     src: zfs-common.sh
     dest: "/usr/local/lib/zfs-common.sh"
+    owner: root
+    group: root
+    mode: "0600"
 
 - name: Create logs /var/log/zfs-admin directory
   file:
     path: /var/log/zfs-admin
     state: directory
     mode: u=rwx,g=rx,o=rx
+
+- name: Configure logrotate for /var/log/zfs-admin
+  copy:
+    src: zfs-admin.logrotate
+    dest: /etc/logrotate.d/zfs-admin
+    owner: root
+    group: root
+    mode: "0644"
 
 - name: Install zfs-status script
   copy:
@@ -87,8 +98,10 @@
 
 - name: Download zfs-prune-snapshots to /usr/local/bin
   get_url:
-    url: https://raw.githubusercontent.com/bahamas10/zfs-prune-snapshots/master/zfs-prune-snapshots
+    # Pinned to v1.5.0
+    url: https://raw.githubusercontent.com/bahamas10/zfs-prune-snapshots/eb9351b711cba18ea114113e5cb8313b96e8afe1/zfs-prune-snapshots
     dest: /usr/local/bin/zfs-prune-snapshots
+    checksum: sha256:23e12632f3f6dd5fe2bb6b69915e147c73ca7b944a4ea20822f1e2766b1e0565
     mode: u=rwx,g=rx,o=rx
 
 - name: Install zfs-backup script to /usr/local/bin
@@ -101,7 +114,7 @@
   cron:
     name: zfs-backup
     job: "/usr/local/bin/zfs-backup.sh"
-    minute: "*/30"
+    minute: "5,35"
 
 - name: Install zfs-check-backup script to /usr/local/bin
   copy:

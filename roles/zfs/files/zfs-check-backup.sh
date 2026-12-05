@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# Check whether the backup pool has recent snapshot. Alert othewise.
+# Check whether the backup pool has recent snapshot. Alert otherwise.
 #
 # Based on https://github.com/OliverHi/zfs-homeserver/blob/main/ansible/templates/backupCheck.sh
 
@@ -10,41 +10,54 @@ source /usr/local/lib/zfs-common.sh
 
 LOGFILE="/var/log/zfs-admin/zfs-check-backup.log"
 
-hasRecentBackups=false
-for backup_pool in ${BACKUP_POOLS[@]}
-do
-    if [ "$(zpool_health $backup_pool)" == "healthy" ]
-    then
-	echo "$(date) - Found online pool $backup_pool" >> $LOGFILE
-	# find and compare latest snapshot to today
-	lastest_snapshot=$($ZFS list \
-                                -t snapshot \
-                                -o name \
-                                -s creation \
-                                -r $backup_pool \
-                                  | tail -1 \
-                                  | egrep -o '[[:digit:]]{4}-[[:digit:]]{2}-[[:digit:]]{2}-[[:digit:]]{4}')
-	day_start=$(date +"%Y-%m-%d"-0000)
-	echo "$(date) - Lastest date from the pool $backup_pool are from $lastest_snapshot and today started at $day_start" >> $LOGFILE
+day_start_epoch=$(date -d "today 00:00:00" +%s)
+day_start_human=$(date -d "@$day_start_epoch" "+%Y-%m-%d %H:%M %Z")
 
-	if [[ "$lastest_snapshot" > "$day_start" ]] ;
-	then
-	    echo "$(date) - Backups for $backup_pool are up to date" >> $LOGFILE
-	    hasRecentBackups=true
-	else
-	    echo "$(date) - Backups for $backup_pool are not up to date. Last one is from $lastest_snapshot" >> $LOGFILE
-	fi
+has_recent_backups=false
+latest_snapshot="none"
+latest_snapshot_epoch=0
+
+for backup_pool in "${BACKUP_POOLS[@]}"
+do
+    if [ "$(zpool_health "$backup_pool")" == "healthy" ]
+    then
+        echo "$(date) - Found online pool $backup_pool" >> "$LOGFILE"
+        # find and compare latest snapshot creation timestamp to start of today
+        pool_latest_epoch=$("$ZFS" list \
+                                -H \
+                                -p \
+                                -t snapshot \
+                                -o creation \
+                                -s creation \
+                                -r "$backup_pool" 2>/dev/null \
+                                  | tail -n 1 || true)
+
+        if [[ "$pool_latest_epoch" =~ ^[0-9]+$ ]]; then
+            pool_latest_human=$(date -d "@$pool_latest_epoch" "+%Y-%m-%d %H:%M %Z")
+            if (( pool_latest_epoch > latest_snapshot_epoch )); then
+                latest_snapshot_epoch=$pool_latest_epoch
+                latest_snapshot="$pool_latest_human ($backup_pool)"
+            fi
+            echo "$(date) - Latest snapshot from pool $backup_pool is from $pool_latest_human and today started at $day_start_human" >> "$LOGFILE"
+
+            if (( pool_latest_epoch >= day_start_epoch )); then
+                echo "$(date) - Backups for $backup_pool are up to date" >> "$LOGFILE"
+                has_recent_backups=true
+            else
+                echo "$(date) - Backups for $backup_pool are not up to date. Last one is from $pool_latest_human" >> "$LOGFILE"
+            fi
+        else
+            echo "$(date) - No snapshots found on pool $backup_pool" >> "$LOGFILE"
+        fi
     fi
 done
 
-if [ "$hasRecentBackups" = true ]; then
-    echo "$(date) - Found recent backups. Run finished" >> $LOGFILE
+if [ "$has_recent_backups" = true ]; then
+    echo "$(date) - Found recent backups. Run finished" >> "$LOGFILE"
 else
-    echo "$(date) - Alarm - no recent backups found!!" >> $LOGFILE
-    curl -s \
-         -F "token=$PUSHOVER_TOKEN" \
-         -F "user=$PUSHOVER_USER" \
-         -F "title=No recent backups" \
-         -F "message=Unable to find recent backups on the server. Last one is from $lastest_snapshot" \
-         https://api.pushover.net/1/messages.json
+    echo "$(date) - Alarm - no recent backups found!!" >> "$LOGFILE"
+    notify_pushover \
+        "No recent backups" \
+        "Unable to find recent backups on the server. Last one is from $latest_snapshot" \
+        "$LOGFILE"
 fi
