@@ -98,7 +98,7 @@ Known encrypted variables referenced across templates (stored in `vars/vault.yam
 - `vault_domain.name`, `vault_domain.letsencrypt_email`
 - `vault_ovh.application_key`, `vault_ovh.application_secret`, `vault_ovh.consumer_key`
 - `vault_pushover.token`, `vault_pushover.user`
-- Service-specific: `vault_pihole_webpassword`, `vault_paperless.admin.password`, `vault_nextcloud.mysql_root_password`, `vault_nextcloud.mysql_password`, `vault.wireguard.password_hash`
+- Service-specific: `vault_pihole_webpassword`, `vault_paperless.admin.password`, `vault_paperless.secret_key`, `vault_nextcloud.mysql_root_password`, `vault_nextcloud.mysql_password`, `vault.wireguard.password_hash`
 
 ## Service-Specific Gotchas
 

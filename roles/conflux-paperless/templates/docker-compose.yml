@@ -67,6 +67,7 @@ services:
       - "{{ docker.personal_dir }}/paperless/media:/usr/src/paperless/media"
       - "/{{ zfs.pool_name }}/personal/all/paperless-consume:/usr/src/paperless/consume"
     environment:
+      PAPERLESS_SECRET_KEY: "{{ vault_paperless.secret_key }}"
       PAPERLESS_REDIS: redis://redis:6379
       PAPERLESS_DBHOST: db
       PAPERLESS_TIKA_ENABLED: 1
