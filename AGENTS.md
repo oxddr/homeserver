@@ -45,8 +45,8 @@ The main ZFS pool is `tank` (`zfs.pool_name`), configured in `roles/zfs/tasks/ma
 - Shared Samba folders group: `shared_folders_group` (`family`).
 - Create service host directories with `owner: "{{ docker.user }}"` and `group: "{{ docker.user }}"` (unless a container requires a specific owner, e.g. `www-data` for Nextcloud or `group: "{{ shared_folders_group }}"` for Samba-shared consume folders).
 - Start containers with `community.docker.docker_compose_v2` pointing `project_src` at `services/<name>`.
-- Watchtower (`roles/services/templates/watchtower.yml.j2`) runs daily to auto-update containers using `:latest` tags.
-- Use Compose v2 external network syntax (`external: true`) in new templates rather than the legacy `external: { name: ... }` form still present in older roles (`nextcloud`, `conflux-wireguard`).
+- Watchtower (`roles/watchtower/templates/docker-compose.yml`) runs daily to auto-update containers using `:latest` tags.
+- Use Compose v2 external network syntax (`external: true`) in new templates rather than the legacy `external: { name: ... }` form still present in older roles (`nextcloud`, `wireguard`).
 
 ## Reverse Proxy (Traefik v3)
 
@@ -85,11 +85,10 @@ services:
 
 ## Role Organization
 
-- **Standalone service roles** (`roles/<service>/`): preferred for new apps (`joplin-server`, `conflux-paperless`, `nextcloud`, `conflux-wireguard`, `omada`, `silverbullet`).
+- **Standalone service roles** (`roles/<service>/`): used for all apps (`whoami`, `pihole`, `watchtower`, `calibre`, `audiobookshelf`, `joplin-server`, `paperless`, `nextcloud`, `wireguard`, `omada`, `silverbullet`).
   - `roles/<service>/tasks/main.yaml` — create host directories, create `services/<service>`, template `docker-compose.yml`, run `community.docker.docker_compose_v2`.
   - `roles/<service>/templates/docker-compose.yml` — Jinja2 template for the compose file.
   - Register in `playbook.yaml` under `roles:` with a matching `tags: <service>`.
-- **Bundled utility services** (`roles/services/`): hosts smaller services (`whoami`, `pihole`, `watchtower`, `calibre`, `audiobookshelf`) imported from `roles/services/tasks/main.yaml` with templates named `*.yml.j2`.
 
 ## Vault Variables
 

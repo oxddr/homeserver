@@ -6,7 +6,7 @@
 
 - name: Create watchtower docker-compose file
   template:
-    src: watchtower.yml.j2
+    src: docker-compose.yml
     dest: services/watchtower/docker-compose.yml
 
 - name: Create and start watchtower service

@@ -20,15 +20,23 @@
         tags: docker
       - role: traefik
         tags: traefik
-      - role: services
-        tags: service
+      - role: whoami
+        tags: whoami
+      - role: pihole
+        tags: pihole
+      - role: watchtower
+        tags: watchtower
+      - role: calibre
+        tags: calibre
+      - role: audiobookshelf
+        tags: audiobookshelf
       - role: joplin-server
         tags: joplin
-      - role: conflux-paperless
+      - role: paperless
         tags: paperless
       - role: nextcloud
         tags: nextcloud
-      - role: conflux-wireguard
+      - role: wireguard
         tags: wireguard
       - role: omada
         tags: omada

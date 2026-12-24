@@ -34,7 +34,7 @@
 
 - name: Create audiobookshelf docker-compose file
   template:
-    src: audiobookshelf.yml.j2
+    src: docker-compose.yml
     dest: services/audiobookshelf/docker-compose.yml
 
 - name: Create and start audiobookshelf service

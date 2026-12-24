@@ -20,7 +20,7 @@
 
 - name: Create calibre docker-compose file
   template:
-    src: calibre.yml.j2
+    src: docker-compose.yml
     dest: services/calibre/docker-compose.yml
 
 - name: Create and start calibre service

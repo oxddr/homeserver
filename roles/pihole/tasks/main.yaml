@@ -6,7 +6,7 @@
 
 - name: Create pihole docker-compose file
   template:
-    src: pihole.yml.j2
+    src: docker-compose.yml
     dest: services/pihole/docker-compose.yml
 
 - name: Create and start pihole service

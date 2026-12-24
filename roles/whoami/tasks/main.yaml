@@ -6,7 +6,7 @@
 
 - name: Create whoami docker-compose file
   template:
-    src: whoami.yml.j2
+    src: docker-compose.yml
     dest: services/whoami/docker-compose.yml
 
 - name: Create and start whoami service
