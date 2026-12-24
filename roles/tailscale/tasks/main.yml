@@ -1,0 +1,35 @@
+- name: Enable IPv4 forwarding in sysctl
+  ansible.posix.sysctl:
+    name: net.ipv4.ip_forward
+    value: '1'
+    sysctl_set: true
+    state: present
+    reload: true
+
+- name: Enable IPv6 forwarding in sysctl
+  ansible.posix.sysctl:
+    name: net.ipv6.conf.all.forwarding
+    value: '1'
+    sysctl_set: true
+    state: present
+    reload: true
+
+- name: Create directory for tailscale datata
+  file:
+    path: "{{ docker.data_dir }}/tailscale/data"
+    state: directory
+
+- name: Create directory for tailscale Docker Compose files
+  file:
+    path: "services/tailscale"
+    state: directory
+
+- name: Create docker-compose file
+  template:
+    src: docker-compose.yml
+    dest: services/tailscale/docker-compose.yml
+
+- name: Create and start tailscale container
+  community.docker.docker_compose_v2:
+    project_src: services/tailscale
+    state: present

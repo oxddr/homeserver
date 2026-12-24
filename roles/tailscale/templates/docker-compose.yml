@@ -1,0 +1,18 @@
+services:
+  tailscale:
+    image: tailscale/tailscale:latest
+    container_name: tailscale
+    hostname: homesrv-tailscale-bridge
+    environment:
+      - TS_AUTHKEY={{ vault_tailscale.authkey }}
+      - TS_ROUTES={{ net.net }} 
+      - TS_STATE_DIR=/var/lib/tailscale
+      - TS_EXTRA_ARGS=--advertise-exit-node
+    volumes:
+      - "{{ docker.data_dir }}/tailscale/data:/var/lib/tailscale"
+      - /dev/net/tun:/dev/net/tun
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    network_mode: host
+    restart: unless-stopped
