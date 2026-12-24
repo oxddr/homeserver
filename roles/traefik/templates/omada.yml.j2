@@ -1,0 +1,29 @@
+http:
+  routers:
+    omada:
+      rule: "Host(`omada.{{ vault_domain.name }}`)"
+      entryPoints:
+        - https
+      tls:
+        certResolver: letsencrypt
+      service: omada
+      middlewares:
+        - omada-headers
+
+  services:
+    omada:
+      loadBalancer:
+        servers:
+          - url: "https://{{ net.ip }}:8043"
+        passHostHeader: true
+        serversTransport: omada-transport
+
+  middlewares:
+    omada-headers:
+      headers:
+        customRequestHeaders:
+          Host: "omada.{{ vault_domain.name }}:8043"
+
+  serversTransports:
+    omada-transport:
+      insecureSkipVerify: true

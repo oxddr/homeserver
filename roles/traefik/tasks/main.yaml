@@ -21,10 +21,25 @@
     path: "services/traefik"
     state: directory
 
+- name: Create folder for traefik dynamic config
+  file:
+    path: "{{ docker.data_dir }}/traefik/dynamic"
+    state: directory
+    owner: "{{ docker.user }}"
+    group: "{{ docker.user }}"
+
 - name: Copy traefik config file
   template:
     src: traefik.toml.j2
     dest: "{{ docker.data_dir }}/traefik/traefik.toml"
+    owner: "{{ docker.user }}"
+    group: "{{ docker.user }}"
+    mode: '0644'
+
+- name: Copy traefik dynamic config for Omada
+  template:
+    src: omada.yml.j2
+    dest: "{{ docker.data_dir }}/traefik/dynamic/omada.yml"
     owner: "{{ docker.user }}"
     group: "{{ docker.user }}"
     mode: '0644'

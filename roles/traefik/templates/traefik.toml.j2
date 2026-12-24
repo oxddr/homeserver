@@ -35,3 +35,7 @@
   endpoint = "unix:///var/run/docker.sock"
   exposedByDefault = false
   network = "{{ docker.network }}"
+
+[providers.file]
+  directory = "/etc/traefik/dynamic"
+  watch = true

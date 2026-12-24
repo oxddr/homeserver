@@ -37,4 +37,5 @@ services:
     volumes:
       - "/var/run/docker.sock:/var/run/docker.sock:ro"
       - "{{ docker.data_dir }}/traefik/traefik.toml:/traefik.toml"
+      - "{{ docker.data_dir }}/traefik/dynamic:/etc/traefik/dynamic:ro"
       - "{{ docker.data_dir }}/traefik/acme:/etc/traefik/acme"
