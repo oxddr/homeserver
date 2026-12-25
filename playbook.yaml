@@ -51,6 +51,8 @@
 
     tasks:
     - import_tasks: tasks/users.yaml
+    - import_tasks: tasks/decommission.yaml
+      tags: decommission
     - name: Install important packages
       apt:
         name:

@@ -48,3 +48,8 @@ net:
   net: '192.168.1.0/24'
   gateway: '192.168.1.1'
   ip: '192.168.1.50'
+
+# Service names (matching services/<name>) to tear down on the next run.
+# Stops and removes containers, compose networks, and services/<name>/;
+# host data under docker.data_dir and docker.personal_dir is preserved.
+retired_services: []

@@ -1,0 +1,22 @@
+---
+- name: Check for retired service compose files
+  stat:
+    path: "services/{{ item }}/docker-compose.yml"
+  loop: "{{ retired_services | default([]) }}"
+  register: retired_compose
+
+- name: Stop and remove retired service stacks
+  community.docker.docker_compose_v2:
+    project_src: "services/{{ item.item }}"
+    state: absent
+    remove_orphans: true
+  loop: "{{ retired_compose.results | default([]) }}"
+  loop_control:
+    label: "{{ item.item }}"
+  when: item.stat.exists
+
+- name: Remove retired service compose directories
+  file:
+    path: "services/{{ item }}"
+    state: absent
+  loop: "{{ retired_services | default([]) }}"
