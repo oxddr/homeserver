@@ -16,6 +16,8 @@ This repository configures a Debian-based ZFS + Docker homeserver using Ansible 
 Defined in `Makefile`:
 
 - `make run` — run the full playbook (`ansible-playbook playbook.yaml --diff --vault-password-file ansible.pass`)
+- `make infra` — run only infrastructure roles (`--tags infra`)
+- `make services` — run only service roles (`--tags services`)
 - `make tag tags=<tag>` — run a single role/task tag (e.g. `make tag tags=silverbullet`)
 - `make secret` — edit `vars/vault.yaml` via `ansible-vault`
 
@@ -30,7 +32,7 @@ Never commit `ansible.pass`, `.env`, or plaintext secrets.
 
 ## Storage & ZFS Snapshot/Backup Policy
 
-The main ZFS pool is `tank` (`zfs.pool_name`), configured in `roles/zfs/tasks/main.yaml`. Choose volume host paths carefully based on snapshot frequency:
+The main ZFS pool is `tank` (`zfs.pool_name`), configured in `roles/infra/zfs/tasks/main.yaml`. Choose volume host paths carefully based on snapshot frequency:
 
 | Host Path / Variable | ZFS Auto-Snapshots | Off-Pool Backup (`zfs-backup.sh`, every 30m) | Intended Use |
 | --- | --- | --- | --- |
@@ -45,12 +47,12 @@ The main ZFS pool is `tank` (`zfs.pool_name`), configured in `roles/zfs/tasks/ma
 - Shared Samba folders group: `shared_folders_group` (`family`).
 - Create service host directories with `owner: "{{ docker.user }}"` and `group: "{{ docker.user }}"` (unless a container requires a specific owner, e.g. `www-data` for Nextcloud or `group: "{{ shared_folders_group }}"` for Samba-shared consume folders).
 - Start containers with `community.docker.docker_compose_v2` pointing `project_src` at `services/<name>`.
-- Watchtower (`roles/watchtower/templates/docker-compose.yml`) runs daily to auto-update containers using `:latest` tags.
+- Watchtower (`roles/infra/watchtower/templates/docker-compose.yml`) runs daily to auto-update containers using `:latest` tags.
 - Use Compose v2 external network syntax (`external: true`) in new templates rather than the legacy `external: { name: ... }` form still present in older roles (`nextcloud`, `wireguard`).
 
 ## Reverse Proxy (Traefik v3)
 
-Traefik v3 (`roles/traefik/`) handles all HTTPS termination and routing:
+Traefik v3 (`roles/infra/traefik/`) handles all HTTPS termination and routing:
 
 - Entrypoints: `http` (`:80`, redirects to `https`) and `https` (`:443`).
 - TLS: Let's Encrypt DNS-01 challenge via OVH (`certresolver=letsencrypt`).
@@ -85,10 +87,13 @@ services:
 
 ## Role Organization
 
-- **Standalone service roles** (`roles/<service>/`): used for all apps (`whoami`, `pihole`, `watchtower`, `calibre`, `audiobookshelf`, `joplin-server`, `paperless`, `nextcloud`, `wireguard`, `omada`, `silverbullet`).
-  - `roles/<service>/tasks/main.yaml` — create host directories, create `services/<service>`, template `docker-compose.yml`, run `community.docker.docker_compose_v2`.
-  - `roles/<service>/templates/docker-compose.yml` — Jinja2 template for the compose file.
-  - Register in `playbook.yaml` under `roles:` with a matching `tags: <service>`.
+Roles are split into two subdirectories configured via `roles_path = roles/infra:roles/services` in `ansible.cfg`:
+
+- **Infrastructure roles** (`roles/infra/<name>/`): `zfs`, `samba`, `docker`, `traefik`, `watchtower`. Tagged `[infra, <name>]` in `playbook.yaml`.
+- **Service roles** (`roles/services/<service>/`): `whoami`, `pihole`, `calibre`, `audiobookshelf`, `joplin-server`, `paperless`, `nextcloud`, `wireguard`, `omada`, `silverbullet` (plus unregistered `tailscale`). Tagged `[services, <tag>]` in `playbook.yaml`.
+  - `roles/services/<service>/tasks/main.yaml` — create host directories, create `services/<service>`, template `docker-compose.yml`, run `community.docker.docker_compose_v2`.
+  - `roles/services/<service>/templates/docker-compose.yml` — Jinja2 template for the compose file.
+  - Register in `playbook.yaml` under `roles:` with `tags: [services, <service>]`.
 
 ## Vault Variables
 
@@ -101,4 +106,4 @@ Known encrypted variables referenced across templates (stored in `vars/vault.yam
 
 ## Service-Specific Gotchas
 
-- **SilverBullet (`roles/silverbullet/`)**: Mounts `{{ docker.personal_dir }}/silverbullet` directly to `/data` (not `/space`, which is deprecated). Do not pre-mount a subdirectory such as `/data/spaces` inside `/data` on first boot — SilverBullet detects any non-hidden entry in `/data` without `spaces.json` as a legacy single-space migration rather than starting the first-run setup wizard. Uses `:latest` (includes headless Chromium for the Runtime API, started lazily on demand).
+- **SilverBullet (`roles/services/silverbullet/`)**: Mounts `{{ docker.personal_dir }}/silverbullet` directly to `/data` (not `/space`, which is deprecated). Do not pre-mount a subdirectory such as `/data/spaces` inside `/data` on first boot — SilverBullet detects any non-hidden entry in `/data` without `spaces.json` as a legacy single-space migration rather than starting the first-run setup wizard. Uses `:latest` (includes headless Chromium for the Runtime API, started lazily on demand).

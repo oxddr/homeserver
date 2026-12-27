@@ -13,35 +13,35 @@
 
     roles:
       - role: zfs
-        tags: zfs
+        tags: [infra, zfs]
       - role: samba
-        tags: samba
+        tags: [infra, samba]
       - role: docker
-        tags: docker
+        tags: [infra, docker]
       - role: traefik
-        tags: traefik
-      - role: whoami
-        tags: whoami
-      - role: pihole
-        tags: pihole
+        tags: [infra, traefik]
       - role: watchtower
-        tags: watchtower
+        tags: [infra, watchtower]
+      - role: whoami
+        tags: [services, whoami]
+      - role: pihole
+        tags: [services, pihole]
       - role: calibre
-        tags: calibre
+        tags: [services, calibre]
       - role: audiobookshelf
-        tags: audiobookshelf
+        tags: [services, audiobookshelf]
       - role: joplin-server
-        tags: joplin
+        tags: [services, joplin]
       - role: paperless
-        tags: paperless
+        tags: [services, paperless]
       - role: nextcloud
-        tags: nextcloud
+        tags: [services, nextcloud]
       - role: wireguard
-        tags: wireguard
+        tags: [services, wireguard]
       - role: omada
-        tags: omada
+        tags: [services, omada]
       - role: silverbullet
-        tags: silverbullet
+        tags: [services, silverbullet]
 
     pre_tasks:
     - name: Run the equivalent of "apt-get update"
